@@ -11,6 +11,14 @@ import {Extension, gettext as _, ngettext} from 'resource:///org/gnome/shell/ext
 
 const Mode = Object.freeze({FOCUS: 'focus', SHORT_BREAK: 'short-break', LONG_BREAK: 'long-break'});
 
+// St widgets lost "vertical" in GNOME 51. "orientation" exists since GNOME 48.
+const setVertical = box => {
+    if ('orientation' in box)
+        box.orientation = Clutter.Orientation.VERTICAL;
+    else
+        box.vertical = true;
+};
+
 const FocusTimerIndicator = GObject.registerClass(
 class FocusTimerIndicator extends PanelMenu.Button {
     constructor(extension) {
@@ -45,7 +53,8 @@ class FocusTimerIndicator extends PanelMenu.Button {
     _buildMenu() {
         const cardItem = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
         cardItem.add_style_class_name('focus-card-item');
-        const card = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'focus-card'});
+        const card = new St.BoxLayout({x_expand: true, style_class: 'focus-card'});
+        setVertical(card);
 
         this._modeLabel = new St.Label({style_class: 'focus-mode-label', x_align: Clutter.ActorAlign.CENTER});
         this._timerLabel = new St.Label({style_class: 'focus-time-label', x_align: Clutter.ActorAlign.CENTER});

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SRC_DIR="src/v45-46-47-48-49-50"
+SRC_DIR="src/v45-46-47-48-49-50-51"
 OUT="pomodoro@lsbcodes.shell-extension.zip"
 OUTPUT_PATH="$(pwd)/$OUT"
 BUILD_DIR="$(mktemp -d)"

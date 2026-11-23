@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SRC_DIR="src/v45-46-47-48-49-50"
+SRC_DIR="src/v45-46-47-48-49-50-51"
 FILES=(extension.js prefs.js stylesheet.css metadata.json)
 
 echo "Building Focus Timer…"

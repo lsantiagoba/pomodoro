@@ -2,7 +2,7 @@
 set -euo pipefail
 
 UUID="pomodoro@lsbcodes"
-SRC_DIR="src/v45-46-47-48-49-50"
+SRC_DIR="src/v45-46-47-48-49-50-51"
 DEST="$HOME/.local/share/gnome-shell/extensions/$UUID"
 VERSION="$(gnome-shell --version | awk '{split($3,v,"."); print v[1]}')"
 

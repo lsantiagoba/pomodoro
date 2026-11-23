@@ -1,6 +1,6 @@
 # Focus Timer
 
-A calm, native-looking Pomodoro timer for GNOME Shell 45–50.
+A calm, native-looking Pomodoro timer for GNOME Shell 45–51.
 
 ## Features
 
