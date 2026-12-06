@@ -9,3 +9,5 @@
 .focus-primary-button { border-radius: 99px; padding: 11px 22px; background-color: #3584e4; color: white; font-weight: 700; }
 .focus-primary-button:hover { background-color: #62a0ea; }
 .focus-primary-content { spacing: 8px; }
+.focus-task-entry { margin-bottom: 14px; }
+.focus-panel-label { max-width: 24em; }

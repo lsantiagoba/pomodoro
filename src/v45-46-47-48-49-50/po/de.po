@@ -131,3 +131,30 @@ msgid_plural "%d sessions completed"
 msgstr[0] "%d Sitzung abgeschlossen"
 msgstr[1] "%d Sitzungen abgeschlossen"
 
+
+msgid "What are you working on?"
+msgstr "Woran arbeitest du?"
+
+msgid "Nice work on “%s”. Time to recharge."
+msgstr "Gute Arbeit an „%s“. Zeit zum Auftanken."
+
+msgid "Ready to get back to “%s”?"
+msgstr "Bereit, mit „%s“ weiterzumachen?"
+
+msgid "Panel"
+msgstr "Leiste"
+
+msgid "Show focus task"
+msgstr "Fokus-Aufgabe anzeigen"
+
+msgid "Your task next to the timer in the top bar"
+msgstr "Deine Aufgabe neben dem Timer in der oberen Leiste"
+
+msgid "Always"
+msgstr "Immer"
+
+msgid "During focus sessions"
+msgstr "Während Fokussitzungen"
+
+msgid "Never"
+msgstr "Nie"

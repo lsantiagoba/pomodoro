@@ -31,6 +31,10 @@ export default class PomodoroPreferences extends ExtensionPreferences {
         this._addSwitchRow(flowGroup, settings, 'auto-start-breaks', _('Start breaks automatically'), _('Begin the next break without waiting'));
         this._addSwitchRow(flowGroup, settings, 'auto-start-focus', _('Start focus automatically'), _('Begin the next session after a break'));
 
+        const panelGroup = new Adw.PreferencesGroup({title: _('Panel')});
+        timerPage.add(panelGroup);
+        this._addTaskDisplayRow(panelGroup, settings);
+
         const feedbackGroup = new Adw.PreferencesGroup({title: _('Feedback')});
         timerPage.add(feedbackGroup);
         this._addSwitchRow(feedbackGroup, settings, 'show-notifications', _('Notifications'), _('Show a message when the timer finishes'));
@@ -61,6 +65,26 @@ export default class PomodoroPreferences extends ExtensionPreferences {
     _addSpinRow(group, settings, key, title, subtitle, min, max) {
         const row = new Adw.SpinRow({title, subtitle, adjustment: new Gtk.Adjustment({lower: min, upper: max, step_increment: 1, page_increment: 5})});
         settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+        group.add(row);
+    }
+
+    _addTaskDisplayRow(group, settings) {
+        const values = ['always', 'focus', 'never'];
+        const row = new Adw.ComboRow({
+            title: _('Show focus task'),
+            subtitle: _('Your task next to the timer in the top bar'),
+            model: Gtk.StringList.new([_('Always'), _('During focus sessions'), _('Never')]),
+        });
+        const load = () => {
+            row.selected = Math.max(0, values.indexOf(settings.get_string('panel-task-display')));
+        };
+        load();
+        row.connect('notify::selected', () => {
+            const value = values[row.selected];
+            if (value && value !== settings.get_string('panel-task-display'))
+                settings.set_string('panel-task-display', value);
+        });
+        settings.connect('changed::panel-task-display', load);
         group.add(row);
     }
 
