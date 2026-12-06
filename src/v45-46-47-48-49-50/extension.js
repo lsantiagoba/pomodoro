@@ -25,9 +25,11 @@ class FocusTimerIndicator extends PanelMenu.Button {
 
         this._buildPanel();
         this._buildMenu();
-        this._settingsChangedId = this._settings.connect('changed', () => {
-            if (!this._running)
+        this._settingsChangedId = this._settings.connect('changed', (_settings, key) => {
+            if (!this._running && key.endsWith('-duration'))
                 this._remaining = this._durationForMode();
+            if (key === 'focus-task' && !this._taskEntry.clutter_text.has_key_focus())
+                this._taskEntry.text = this._settings.get_string('focus-task');
             this._sync();
         });
         this._sync();
@@ -36,7 +38,7 @@ class FocusTimerIndicator extends PanelMenu.Button {
     _buildPanel() {
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         this._panelIcon = new St.Icon({icon_name: 'alarm-symbolic', style_class: 'system-status-icon'});
-        this._panelLabel = new St.Label({text: _('Focus'), y_align: Clutter.ActorAlign.CENTER});
+        this._panelLabel = new St.Label({text: _('Focus'), y_align: Clutter.ActorAlign.CENTER, style_class: 'focus-panel-label'});
         box.add_child(this._panelIcon);
         box.add_child(this._panelLabel);
         this.add_child(box);
@@ -46,6 +48,24 @@ class FocusTimerIndicator extends PanelMenu.Button {
         const cardItem = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
         cardItem.add_style_class_name('focus-card-item');
         const card = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'focus-card'});
+
+        this._taskEntry = new St.Entry({
+            style_class: 'focus-task-entry',
+            hint_text: _('What are you working on?'),
+            text: this._settings.get_string('focus-task'),
+            can_focus: true,
+            x_expand: true,
+        });
+        this._taskEntry.clutter_text.connect('activate', () => {
+            this._saveTask();
+            this.menu.close();
+        });
+        this._taskEntry.clutter_text.connect('key-focus-out', () => this._saveTask());
+        this.menu.connect('open-state-changed', (_menu, open) => {
+            if (!open)
+                this._saveTask();
+        });
+        card.add_child(this._taskEntry);
 
         this._modeLabel = new St.Label({style_class: 'focus-mode-label', x_align: Clutter.ActorAlign.CENTER});
         this._timerLabel = new St.Label({style_class: 'focus-time-label', x_align: Clutter.ActorAlign.CENTER});
@@ -80,6 +100,23 @@ class FocusTimerIndicator extends PanelMenu.Button {
         preferences.add_child(new St.Icon({icon_name: 'emblem-system-symbolic', style_class: 'popup-menu-icon'}));
         preferences.connect('activate', () => this._extension.openPreferences());
         this.menu.addMenuItem(preferences);
+    }
+
+    _saveTask() {
+        const task = this._taskEntry.text.trim();
+        if (task !== this._settings.get_string('focus-task'))
+            this._settings.set_string('focus-task', task);
+    }
+
+    _panelText(time) {
+        const task = this._settings.get_string('focus-task').trim();
+        const display = this._settings.get_string('panel-task-display');
+        const showTask = task !== '' && (display === 'always' ||
+            (display === 'focus' && this._running && this._mode === Mode.FOCUS));
+
+        if (this._running)
+            return showTask ? `${time} · ${task}` : time;
+        return showTask ? task : _('Focus');
     }
 
     _iconButton(iconName, accessibleName) {
@@ -142,7 +179,12 @@ class FocusTimerIndicator extends PanelMenu.Button {
 
         if (notify && this._settings.get_boolean('show-notifications')) {
             const title = completedMode === Mode.FOCUS ? _('Focus session complete') : _('Break complete');
-            const body = completedMode === Mode.FOCUS ? _('Nice work. Time to recharge.') : _('Ready for another focused session?');
+            const task = this._settings.get_string('focus-task').trim();
+            let body;
+            if (completedMode === Mode.FOCUS)
+                body = task ? _('Nice work on “%s”. Time to recharge.').replace('%s', task) : _('Nice work. Time to recharge.');
+            else
+                body = task ? _('Ready to get back to “%s”?').replace('%s', task) : _('Ready for another focused session?');
             Main.notify(title, body);
         }
         if (notify && this._settings.get_boolean('play-sound'))
@@ -169,7 +211,7 @@ class FocusTimerIndicator extends PanelMenu.Button {
             '%d sessions completed',
             this._sessions
         ).replace('%d', this._sessions.toString());
-        this._panelLabel.text = this._running ? time : _('Focus');
+        this._panelLabel.text = this._panelText(time);
         this._panelIcon.icon_name = this._mode === Mode.FOCUS ? 'alarm-symbolic' : 'weather-clear-night-symbolic';
         this._startIcon.icon_name = this._running ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
         this._startText.text = this._running ? _('Pause') : this._remaining === this._durationForMode() ? _('Start') : _('Resume');

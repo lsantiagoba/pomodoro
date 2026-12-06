@@ -9,5 +9,11 @@
     <key name="auto-start-focus" type="b"><default>false</default><summary>Automatically start focus sessions</summary></key>
     <key name="show-notifications" type="b"><default>true</default><summary>Show notifications</summary></key>
     <key name="play-sound" type="b"><default>true</default><summary>Play completion sound</summary></key>
+    <key name="focus-task" type="s"><default>''</default><summary>The task you are focusing on</summary></key>
+    <key name="panel-task-display" type="s">
+      <choices><choice value="always"/><choice value="focus"/><choice value="never"/></choices>
+      <default>'always'</default>
+      <summary>When to show the focus task in the panel</summary>
+    </key>
   </schema>
 </schemalist>
