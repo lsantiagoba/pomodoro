@@ -9,5 +9,8 @@
     <key name="auto-start-focus" type="b"><default>false</default><summary>Automatically start focus sessions</summary></key>
     <key name="show-notifications" type="b"><default>true</default><summary>Show notifications</summary></key>
     <key name="play-sound" type="b"><default>true</default><summary>Play completion sound</summary></key>
+    <key name="show-progress-bar" type="b"><default>false</default><summary>Show a progress bar under the panel timer</summary></key>
+    <key name="progress-bar-color" type="s"><default>'#3584e4'</default><summary>Progress bar color during focus sessions</summary></key>
+    <key name="break-progress-bar-color" type="s"><default>'#33d17a'</default><summary>Progress bar color during breaks</summary></key>
   </schema>
 </schemalist>

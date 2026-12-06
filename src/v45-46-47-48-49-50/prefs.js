@@ -31,6 +31,12 @@ export default class PomodoroPreferences extends ExtensionPreferences {
         this._addSwitchRow(flowGroup, settings, 'auto-start-breaks', _('Start breaks automatically'), _('Begin the next break without waiting'));
         this._addSwitchRow(flowGroup, settings, 'auto-start-focus', _('Start focus automatically'), _('Begin the next session after a break'));
 
+        const panelGroup = new Adw.PreferencesGroup({title: _('Panel')});
+        timerPage.add(panelGroup);
+        this._addSwitchRow(panelGroup, settings, 'show-progress-bar', _('Progress bar'), _('A bar under the timer that shrinks as time runs out'));
+        this._addColorRow(panelGroup, settings, 'progress-bar-color', _('Focus color'));
+        this._addColorRow(panelGroup, settings, 'break-progress-bar-color', _('Break color'));
+
         const feedbackGroup = new Adw.PreferencesGroup({title: _('Feedback')});
         timerPage.add(feedbackGroup);
         this._addSwitchRow(feedbackGroup, settings, 'show-notifications', _('Notifications'), _('Show a message when the timer finishes'));
@@ -61,6 +67,32 @@ export default class PomodoroPreferences extends ExtensionPreferences {
     _addSpinRow(group, settings, key, title, subtitle, min, max) {
         const row = new Adw.SpinRow({title, subtitle, adjustment: new Gtk.Adjustment({lower: min, upper: max, step_increment: 1, page_increment: 5})});
         settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+        group.add(row);
+    }
+
+    _addColorRow(group, settings, key, title) {
+        const button = new Gtk.ColorDialogButton({
+            dialog: new Gtk.ColorDialog({with_alpha: false}),
+            valign: Gtk.Align.CENTER,
+        });
+        const load = () => {
+            const rgba = new Gdk.RGBA();
+            if (rgba.parse(settings.get_string(key)))
+                button.set_rgba(rgba);
+        };
+        load();
+        const hex = v => Math.round(v * 255).toString(16).padStart(2, '0');
+        button.connect('notify::rgba', () => {
+            const {red, green, blue} = button.get_rgba();
+            const value = `#${hex(red)}${hex(green)}${hex(blue)}`;
+            if (value !== settings.get_string(key))
+                settings.set_string(key, value);
+        });
+        settings.connect(`changed::${key}`, load);
+
+        const row = new Adw.ActionRow({title, activatable_widget: button});
+        row.add_suffix(button);
+        settings.bind('show-progress-bar', row, 'sensitive', Gio.SettingsBindFlags.GET);
         group.add(row);
     }
 

@@ -37,8 +37,31 @@ class FocusTimerIndicator extends PanelMenu.Button {
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         this._panelIcon = new St.Icon({icon_name: 'alarm-symbolic', style_class: 'system-status-icon'});
         this._panelLabel = new St.Label({text: _('Focus'), y_align: Clutter.ActorAlign.CENTER});
+
+        // Label with a thin bar below it that shrinks as the phase runs out.
+        const labelBox = new St.BoxLayout({y_align: Clutter.ActorAlign.CENTER});
+        if ('orientation' in labelBox)
+            labelBox.orientation = Clutter.Orientation.VERTICAL;
+        else
+            labelBox.vertical = true;
+        this._progressTrack = new St.Widget({
+            style_class: 'focus-progress-track',
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+            visible: false,
+        });
+        this._progressBar = new St.Widget({
+            style_class: 'focus-progress-bar',
+            x_align: Clutter.ActorAlign.START,
+            y_expand: true,
+        });
+        this._progressTrack.add_child(this._progressBar);
+        this._progressTrack.connect('notify::width', () => this._syncProgress());
+        labelBox.add_child(this._panelLabel);
+        labelBox.add_child(this._progressTrack);
+
         box.add_child(this._panelIcon);
-        box.add_child(this._panelLabel);
+        box.add_child(labelBox);
         this.add_child(box);
     }
 
@@ -170,9 +193,24 @@ class FocusTimerIndicator extends PanelMenu.Button {
             this._sessions
         ).replace('%d', this._sessions.toString());
         this._panelLabel.text = this._running ? time : _('Focus');
+        this._syncProgress();
         this._panelIcon.icon_name = this._mode === Mode.FOCUS ? 'alarm-symbolic' : 'weather-clear-night-symbolic';
         this._startIcon.icon_name = this._running ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
         this._startText.text = this._running ? _('Pause') : this._remaining === this._durationForMode() ? _('Start') : _('Resume');
+    }
+
+    _syncProgress() {
+        const total = this._durationForMode();
+        const active = this._running || this._remaining < total;
+        this._progressTrack.visible = active && this._settings.get_boolean('show-progress-bar');
+        if (!this._progressTrack.visible)
+            return;
+
+        const colorKey = this._mode === Mode.FOCUS ? 'progress-bar-color' : 'break-progress-bar-color';
+        this._progressBar.style = `background-color: ${this._settings.get_string(colorKey)};`;
+        this._progressBar.opacity = this._running ? 255 : 128;
+        const fraction = total > 0 ? Math.min(1, this._remaining / total) : 0;
+        this._progressBar.width = Math.round(this._progressTrack.width * fraction);
     }
 
     _stopTimeout() {
