@@ -131,3 +131,18 @@ msgid_plural "%d sessions completed"
 msgstr[0] "%d Sitzung abgeschlossen"
 msgstr[1] "%d Sitzungen abgeschlossen"
 
+
+msgid "Panel"
+msgstr "Leiste"
+
+msgid "Progress bar"
+msgstr "Fortschrittsbalken"
+
+msgid "A bar under the timer that shrinks as time runs out"
+msgstr "Ein Balken unter dem Timer, der mit der Zeit kürzer wird"
+
+msgid "Focus color"
+msgstr "Farbe Fokus"
+
+msgid "Break color"
+msgstr "Farbe Pause"
